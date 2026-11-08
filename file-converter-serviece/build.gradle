@@ -28,6 +28,7 @@ dependencies {
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+    implementation("commons-io:commons-io:2.22.0")
 }
 
 tasks.named('test') {

@@ -4,15 +4,18 @@ import java.util.Set;
 
 public enum Converstion {
 
-	JPG_TO_PDF(Set.of("jpg","jpeg","png"));
-	
-	private final Set<String>allowedExtension;
+	JPG_TO_PDF(Set.of("jpg", "jpeg", "png")), EXCEL_TO_PDF(Set.of("XLSX", "XLS"));
+
+	private final Set<String> allowedExtension;
 
 	Converstion(Set<String> allowedExtension) {
-		this.allowedExtension=allowedExtension;
+		this.allowedExtension = allowedExtension;
 	}
-	
-	boolean support(String extension) {
-		return allowedExtension.contains(extension); 
+
+	public boolean isSupported(String extension) {
+		if (extension == null)
+			return false;
+		return allowedExtension.contains(extension.trim().toLowerCase());
 	}
+
 }
