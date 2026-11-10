@@ -3,11 +3,23 @@ package com.filecoverter.api.entity;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.filecoverter.api.dto.FileLoadDto;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class FileDetails {
 
 	@Id
@@ -20,7 +32,7 @@ public class FileDetails {
 	private String contentType;
 
 	@Column(nullable = false)
-	private String sizeBytes;
+	private long sizeBytes;
 
 	@Column(nullable = false)
 	private FileStatus status;
@@ -64,11 +76,11 @@ public class FileDetails {
 		this.contentType = contentType;
 	}
 
-	public String getSizeBytes() {
+	public long getSizeBytes() {
 		return sizeBytes;
 	}
 
-	public void setSizeBytes(String sizeBytes) {
+	public void setSizeBytes(long sizeBytes) {
 		this.sizeBytes = sizeBytes;
 	}
 

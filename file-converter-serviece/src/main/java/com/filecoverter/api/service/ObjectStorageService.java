@@ -2,8 +2,10 @@ package com.filecoverter.api.service;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.filecoverter.api.dto.FileLoadDto;
+
 public interface ObjectStorageService {
 	
-	void loadFile(MultipartFile file);
+	FileLoadDto loadFile(MultipartFile file);
 
 }
