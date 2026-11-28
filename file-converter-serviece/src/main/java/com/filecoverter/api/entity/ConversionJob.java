@@ -5,21 +5,37 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class ConversionJob {
 
+	@Id
 	private UUID id;
 
 	@Column(nullable = false)
 	private String Operation;
-	
+
 	@Column(nullable = false)
 	private UUID fileDetailsId;
-	
+
 	@Column(nullable = false)
 	private String downloadPath;
 
+	@Column(nullable = false)
+	private JobStatus jobStatus;
+	
 	private int attempt;
 
 	private String errorCode;
@@ -91,7 +107,5 @@ public class ConversionJob {
 	public void setCompletedAt(LocalDateTime completedAt) {
 		this.completedAt = completedAt;
 	}
-	
-	
 
 }

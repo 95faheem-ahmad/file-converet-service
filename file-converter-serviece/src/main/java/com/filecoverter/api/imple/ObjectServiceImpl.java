@@ -1,10 +1,11 @@
 package com.filecoverter.api.imple;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -19,39 +20,53 @@ import com.filecoverter.api.service.ObjectStorageService;
 @Service
 public class ObjectServiceImpl implements ObjectStorageService {
 
-	@Value("${file.load.path}")
-	private String uploadPath;
+    @Value("${file.load.path}")
+    private String uploadPath;
 
-	@Override
-	public FileLoadDto loadFile(MultipartFile file) {
+    @Override
+    public FileLoadDto loadFile(MultipartFile file) {
 
-		String originalFileName = FilenameUtils.getBaseName(file.getOriginalFilename());
+        String originalFileName =
+                FilenameUtils.getBaseName(file.getOriginalFilename());
 
-		String uploadFileName = originalFileName.concat("-").concat(UUID.randomUUID().toString())
-				.concat(LocalDateTime.now().toString());
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 
-		String uploadFileNameWithExtension = uploadFileName
-				.concat(Objects.requireNonNull(FilenameUtils.getExtension(file.getOriginalFilename())));
+        String uploadFileName = originalFileName + "-"
+                + UUID.randomUUID()
+                + "-"
+                + timestamp;
 
-		File file1 = new File(uploadPath);
+        String uploadFileNameWithExtension = uploadFileName
+                + "."
+                + Objects.requireNonNull(
+                        FilenameUtils.getExtension(file.getOriginalFilename()));
 
-		if (!file1.exists()) {
-			file1.mkdir();
-		}
+        try {
 
-		String loadFilePath = uploadPath.concat(uploadFileNameWithExtension);
-		try {
-			long upload = Files.copy(file.getInputStream(), Paths.get(loadFilePath));
-			if(upload!=0) {
-				return FileLoadDto.builder().uploadFileName(uploadFileNameWithExtension)
-						.uploadPath(uploadFileNameWithExtension).build();
-			}
-          return null;
-		} catch (IOException e) {
+            Path uploadDir = Paths.get(uploadPath)
+                    .toAbsolutePath()
+                    .normalize();
 
-			throw new RuntimeException(e);
-		}
+            Files.createDirectories(uploadDir);
 
-	}
+            Path loadFilePath = uploadDir.resolve(uploadFileNameWithExtension);
 
+            long uploaded = Files.copy(
+                    file.getInputStream(),
+                    loadFilePath);
+
+            if (uploaded > 0) {
+                return FileLoadDto.builder()
+                        .uploadFileName(uploadFileNameWithExtension)
+                        .uploadPath(loadFilePath.toString())
+                        .build();
+            }
+
+            return null;
+
+        } catch (IOException e) {
+            throw new RuntimeException("File upload failed", e);
+        }
+    }
 }

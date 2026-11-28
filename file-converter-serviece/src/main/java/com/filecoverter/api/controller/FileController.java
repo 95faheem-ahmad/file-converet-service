@@ -1,6 +1,8 @@
 package com.filecoverter.api.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -8,18 +10,27 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.filecoverter.api.service.FileService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/api/v1/files")
+@RequiredArgsConstructor
 public class FileController {
 	
-	private FileService fileService;
 	
-	public ResponseEntity<?>uploadFile(@RequestParam String convertType,@RequestParam MultipartFile file){
-		
-		 fileService.uploadFile(convertType,file);
-		 return null;
-		
-	}
 	
+private final FileService fileService;
+	
+	
+	
+@PostMapping("/file-service")
+public ResponseEntity<?> uploadFile(
+        @RequestParam("convertType") String convertType,
+        @RequestParam("file") MultipartFile file) {
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+            .body(fileService.uploadFile(convertType, file));
+}
+
 
 }

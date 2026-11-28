@@ -1,9 +1,13 @@
 package com.filecoverter.api.service;
 
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.filecoverter.api.dto.FileResponse;
+
+@Service
 public interface FileService {
 
-	void uploadFile(String convertType, MultipartFile file);
+	FileResponse uploadFile(String convertType, MultipartFile file);
 
 }

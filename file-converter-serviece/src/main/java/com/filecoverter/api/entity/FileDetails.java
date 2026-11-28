@@ -3,6 +3,9 @@ package com.filecoverter.api.entity;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import com.filecoverter.api.dto.FileLoadDto;
 
 import jakarta.persistence.Column;
@@ -46,12 +49,18 @@ public class FileDetails {
 	@Column(nullable = false)
 	private JobStatus jobStatus;
 	
-	@Column(nullable = false)
+	@CreationTimestamp
+	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
-	
-	@Column(nullable = false)
+
+	@UpdateTimestamp
+	@Column(nullable = false,insertable=true)
 	private LocalDateTime updatedAt;
 
+	@Column(nullable = false)
+	private String convertType;
+	
+	
 	public UUID getId() {
 		return id;
 	}
