@@ -34,7 +34,7 @@ public class ConversionJob {
 	private String downloadPath;
 
 	@Column(nullable = false)
-	private JobStatus jobStatus;
+	private String jobStatus;
 	
 	private int attempt;
 

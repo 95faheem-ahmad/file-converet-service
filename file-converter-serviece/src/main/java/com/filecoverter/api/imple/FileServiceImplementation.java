@@ -1,6 +1,7 @@
 package com.filecoverter.api.imple;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.io.FilenameUtils;
@@ -18,6 +19,7 @@ import com.filecoverter.api.entity.Converstion;
 import com.filecoverter.api.entity.FileDetails;
 import com.filecoverter.api.entity.FileStatus;
 import com.filecoverter.api.entity.JobStatus;
+import com.filecoverter.api.exception.ResourceNotFoundException;
 import com.filecoverter.api.repository.ConversionJobRepo;
 import com.filecoverter.api.repository.FileDetailsRepo;
 import com.filecoverter.api.service.FileService;
@@ -82,7 +84,7 @@ public class FileServiceImplementation implements FileService {
 		.Operation(saveFileDetails.getConvertType())
 		.fileDetailsId(saveFileDetails.getId())
 		.downloadPath(downloadPath)
-		.jobStatus(JobStatus.QUEUED)
+		.jobStatus(JobStatus.QUEUED.name())
 		.build();
 		
 		return conversionJobRepo.save(conversionJob);
@@ -95,11 +97,13 @@ public class FileServiceImplementation implements FileService {
 		.originalFileName(file.getOriginalFilename())
 		.contentType(file.getContentType())
 		.sizeBytes(file.getSize())
-		.status(FileStatus.UPLOADING)
+		.status(FileStatus.UPLOADING.name())
+		//.status(FileStatus.UPLOADING)
 		.uploadFileName(fileLoadDto.getUploadFileName())
 		.uploadFilePath(fileLoadDto.getUploadPath())
 		.convertType(convertType)
-		.jobStatus(JobStatus.QUEUED)
+		//.jobStatus(JobStatus.QUEUED.getDeclaringClass())
+		.jobStatus(JobStatus.QUEUED.name())
 		.createdAt(LocalDateTime.now())		
 		.build();
 		return fileDetailsRepo.save(fileDetails);
@@ -140,5 +144,25 @@ public class FileServiceImplementation implements FileService {
 		}
 
 	}
+
+	@Override
+	public FileResponse getUploadFileStatus(UUID fileId) {
+	
+		
+		Optional<ConversionJob> byfileDetailsId = conversionJobRepo.findByfileDetailsId(fileId);
+		if(byfileDetailsId.isPresent()) {
+			ConversionJob conversionJob = byfileDetailsId.get();
+			
+		return	FileResponse.builder()
+			.jobStatus(JobStatus.valueOf(conversionJob.getJobStatus()))
+			.conversionJobId(conversionJob.getId().toString())
+			.convertType(conversionJob.getOperation())
+			.fileDetailsId(conversionJob.getFileDetailsId().toString())
+			.build();
+		}
+		
+		throw new ResourceNotFoundException("File id Not found");
+	}
+	
 
 }

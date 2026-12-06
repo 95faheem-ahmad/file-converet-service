@@ -38,5 +38,7 @@ public class FileResponse {
 	private String conversionJobId;
 	
 	private String convertType;
+	
+	private String fileDetailsId;
 
 }

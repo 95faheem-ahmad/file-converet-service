@@ -38,7 +38,7 @@ public class FileDetails {
 	private long sizeBytes;
 
 	@Column(nullable = false)
-	private FileStatus status;
+	private String status;
 
 	@Column(nullable = false)
 	private String uploadFileName;
@@ -47,7 +47,7 @@ public class FileDetails {
 	private String uploadFilePath;
 
 	@Column(nullable = false)
-	private JobStatus jobStatus;
+	private String jobStatus;
 	
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)

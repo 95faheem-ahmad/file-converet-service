@@ -1,7 +1,11 @@
 package com.filecoverter.api.controller;
 
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,5 +33,15 @@ public class FileController {
 		return new ResponseEntity<>(ApiResponse.success(fileResponse),HttpStatus.CREATED);
 		//return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(convertType, file));
 	}
+	
+	@GetMapping("/{fileId}/status")
+	public ResponseEntity<ApiResponse> getUploadFileStatus(@PathVariable("fileId") UUID fileId) {
+	    FileResponse uploadFileStatus = fileService.getUploadFileStatus(fileId);
+	    return ResponseEntity.ok(ApiResponse.success("fetched success", uploadFileStatus));
+	}
+
+		
+		
+	
 
 }
