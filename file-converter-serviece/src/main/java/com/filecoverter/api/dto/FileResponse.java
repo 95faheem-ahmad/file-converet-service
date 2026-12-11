@@ -3,6 +3,7 @@ package com.filecoverter.api.dto;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.filecoverter.api.entity.FileStatus;
 import com.filecoverter.api.entity.JobStatus;
 
@@ -19,6 +20,8 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class FileResponse {
 
 	private UUID id;
