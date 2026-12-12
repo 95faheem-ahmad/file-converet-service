@@ -30,86 +30,67 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Service
 public class FileServiceImplementation implements FileService {
-	
-	
-	
 
 	private final ObjectStorageService objectStorageService;
-	
+
 	private final FileDetailsRepo fileDetailsRepo;
-	
+
 	private final ConversionJobRepo conversionJobRepo;
-	
+
 	private final ModelMapper mapper;
-	
+
 	@Value("${download.path}")
 	private String downloadPath;
 
 	@Override
 	public FileResponse uploadFile(String convertType, MultipartFile file) {
 
-	    System.out.println("convertType = " + convertType);
+		System.out.println("convertType = " + convertType);
 
-	    validateConvertType(convertType);
-	    validateFiles(convertType, file);
+		validateConvertType(convertType);
+		validateFiles(convertType, file);
 
-	    FileLoadDto fileLoadDto = objectStorageService.loadFile(file);
+		FileLoadDto fileLoadDto = objectStorageService.loadFile(file);
 
-	    if (ObjectUtils.isEmpty(fileLoadDto)) {
-	        throw new RuntimeException("File upload failed");
-	    }
+		if (ObjectUtils.isEmpty(fileLoadDto)) {
+			throw new RuntimeException("File upload failed");
+		}
 
-	    FileDetails saveFileDetails =
-	            storeFileMetaDataInDB(fileLoadDto, convertType, file);
+		FileDetails saveFileDetails = storeFileMetaDataInDB(fileLoadDto, convertType, file);
 
-	    if (ObjectUtils.isEmpty(saveFileDetails)) {
-	        throw new RuntimeException("Failed to save file details");
-	    }
+		if (ObjectUtils.isEmpty(saveFileDetails)) {
+			throw new RuntimeException("Failed to save file details");
+		}
 
-	    ConversionJob conversionJob =
-	            saveJobOperationDetails(saveFileDetails);
+		ConversionJob conversionJob = saveJobOperationDetails(saveFileDetails);
 
-	    FileResponse response =
-	            mapper.map(saveFileDetails, FileResponse.class);
+		FileResponse response = mapper.map(saveFileDetails, FileResponse.class);
 
-	    response.setConversionJobId(
-	            conversionJob.getId().toString());
+		response.setConversionJobId(conversionJob.getId().toString());
 
-	    return response;
+		return response;
 	}
 
 	private ConversionJob saveJobOperationDetails(FileDetails saveFileDetails) {
-		ConversionJob conversionJob = ConversionJob.builder()
-		.id(UUID.randomUUID())
-		.Operation(saveFileDetails.getConvertType())
-		.fileDetailsId(saveFileDetails.getId())
-		.downloadPath(downloadPath)
-		.jobStatus(JobStatus.QUEUED.name())
-		.build();
-		
+		ConversionJob conversionJob = ConversionJob.builder().id(UUID.randomUUID())
+				.Operation(saveFileDetails.getConvertType()).fileDetailsId(saveFileDetails.getId())
+				.downloadPath(downloadPath).jobStatus(JobStatus.QUEUED.name()).build();
+
 		return conversionJobRepo.save(conversionJob);
-		
+
 	}
 
 	private FileDetails storeFileMetaDataInDB(FileLoadDto fileLoadDto, String convertType, MultipartFile file) {
-		FileDetails fileDetails = FileDetails.builder()
-		.id(UUID.randomUUID())
-		.originalFileName(file.getOriginalFilename())
-		.contentType(file.getContentType())
-		.sizeBytes(file.getSize())
-		.status(FileStatus.UPLOADING.name())
-		//.status(FileStatus.UPLOADING)
-		.uploadFileName(fileLoadDto.getUploadFileName())
-		.uploadFilePath(fileLoadDto.getUploadPath())
-		.convertType(convertType)
-		//.jobStatus(JobStatus.QUEUED.getDeclaringClass())
-		.jobStatus(JobStatus.QUEUED.name())
-		.createdAt(LocalDateTime.now())		
-		.build();
+		FileDetails fileDetails = FileDetails.builder().id(UUID.randomUUID())
+				.originalFileName(file.getOriginalFilename()).contentType(file.getContentType())
+				.sizeBytes(file.getSize()).status(FileStatus.UPLOADING.name())
+				// .status(FileStatus.UPLOADING)
+				.uploadFileName(fileLoadDto.getUploadFileName()).uploadFilePath(fileLoadDto.getUploadPath())
+				.convertType(convertType)
+				// .jobStatus(JobStatus.QUEUED.getDeclaringClass())
+				.jobStatus(JobStatus.QUEUED.name()).createdAt(LocalDateTime.now()).build();
 		return fileDetailsRepo.save(fileDetails);
-		
-		
-		
+
 	}
 
 	private void validateFiles(String convertType, MultipartFile file) {
@@ -147,22 +128,30 @@ public class FileServiceImplementation implements FileService {
 
 	@Override
 	public FileResponse getUploadFileStatus(UUID fileId) {
-	
-		
+
 		Optional<ConversionJob> byfileDetailsId = conversionJobRepo.findByfileDetailsId(fileId);
-		if(byfileDetailsId.isPresent()) {
+		if (byfileDetailsId.isPresent()) {
 			ConversionJob conversionJob = byfileDetailsId.get();
-			
-		return	FileResponse.builder()
-			.jobStatus(JobStatus.valueOf(conversionJob.getJobStatus()))
-			.conversionJobId(conversionJob.getId().toString())
-			.convertType(conversionJob.getOperation())
-			.fileDetailsId(conversionJob.getFileDetailsId().toString())
-			.build();
+
+			return FileResponse.builder().jobStatus(JobStatus.valueOf(conversionJob.getJobStatus()))
+					.conversionJobId(conversionJob.getId().toString()).convertType(conversionJob.getOperation())
+					.fileDetailsId(conversionJob.getFileDetailsId().toString()).build();
 		}
-		
+
 		throw new ResourceNotFoundException("File id Not found");
 	}
-	
+
+	@Override
+	public FileDetails fetchDownloadFileStatus(UUID fileId) {
+		Optional<FileDetails> fileDetailsById = fileDetailsRepo.findById(fileId);
+		if (fileDetailsById.isPresent()) {
+			return  fileDetailsById.get();
+
+			//return mapper.map(fileDetails, FileResponse.class);
+
+		}
+
+		throw new ResourceNotFoundException("File id Not found");
+	}
 
 }

@@ -1,5 +1,6 @@
 package com.filecoverter.api.imple;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,9 +13,11 @@ import java.util.UUID;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.filecoverter.api.dto.FileLoadDto;
+import com.filecoverter.api.entity.FileDetails;
 import com.filecoverter.api.service.ObjectStorageService;
 
 @Service
@@ -22,6 +25,9 @@ public class ObjectServiceImpl implements ObjectStorageService {
 
     @Value("${file.load.path}")
     private String uploadPath;
+    
+    @Value("${download.path}")
+    private String downloadPath;
 
     @Override
     public FileLoadDto loadFile(MultipartFile file) {
@@ -69,4 +75,28 @@ public class ObjectServiceImpl implements ObjectStorageService {
             throw new RuntimeException("File upload failed", e);
         }
     }
+
+	@Override
+	public byte[] downloadFile(FileDetails fileDetails) {
+		
+		try {
+
+            Path uploadDir = Paths.get(downloadPath)
+                    .toAbsolutePath()
+                    .normalize();
+
+            Files.createDirectories(uploadDir);
+
+            Path loadFilePath = uploadDir.resolve(fileDetails.getUploadFileName());
+
+           java.io.InputStream ios=new FileInputStream(loadFilePath.toString());
+           
+           return StreamUtils.copyToByteArray(ios);
+
+           
+
+        } catch (IOException e) {
+            throw new RuntimeException("File upload failed", e);
+        }
+	}
 }
