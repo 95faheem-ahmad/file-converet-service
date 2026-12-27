@@ -60,6 +60,8 @@ public class FileDetails {
 	@Column(nullable = false)
 	private String convertType;
 	
+	private String downloadFileName;
+	
 	
 	public UUID getId() {
 		return id;

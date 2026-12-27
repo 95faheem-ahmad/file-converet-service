@@ -56,10 +56,11 @@ public class FileController {
 			
 			byte[] byteFile = objectStorageService.downloadFile(fileResponse);
 			
-			String contentType = getContentType(fileResponse.getOriginalFileName());
+			String convertedFileName = FilenameUtils.getBaseName(fileResponse.getOriginalFileName()).concat(".pdf");
+			String contentType = getContentType(convertedFileName);
 			HttpHeaders header=new HttpHeaders();
 			header.setContentType(MediaType.parseMediaType(contentType));
-			header.setContentDispositionFormData("attachment", fileResponse.getOriginalFileName());
+			header.setContentDispositionFormData("attachment", convertedFileName);
 			return ResponseEntity.ok().headers(header).body(byteFile);
 			
 			

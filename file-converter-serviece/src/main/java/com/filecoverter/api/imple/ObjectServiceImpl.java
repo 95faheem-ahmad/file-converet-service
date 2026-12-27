@@ -87,7 +87,7 @@ public class ObjectServiceImpl implements ObjectStorageService {
 
             Files.createDirectories(uploadDir);
 
-            Path loadFilePath = uploadDir.resolve(fileDetails.getUploadFileName());
+            Path loadFilePath = uploadDir.resolve(fileDetails.getDownloadFileName());
 
            java.io.InputStream ios=new FileInputStream(loadFilePath.toString());
            
